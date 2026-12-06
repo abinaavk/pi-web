@@ -1,5 +1,12 @@
 # piweb — Phase 2
 
+Flask web panel for ARM64 QEMU virtual machines and browser consoles on Raspberry Pi.
+
+**Tech stack:** Python, Flask, SQLite, QEMU/KVM, cloud-init, noVNC and websockify on ARM64 Linux.
+
+**Status:** TODO — owner to confirm active / finished / archived. See the existing verification notes for current implementation limits.
+
+
 Everything from Phase 1, plus: real QEMU VM boot (KVM-accelerated
 aarch64), a real vendored noVNC client wired to keyboard/mouse, and
 websockify bridging QEMU's VNC output to the browser.
@@ -68,7 +75,8 @@ sudo apt update
 sudo apt install -y python3-venv qemu-system-arm qemu-utils qemu-efi-aarch64 \
     cloud-image-utils sqlite3 wget openssl
 
-cd piweb
+git clone https://github.com/abinaavk/pi-web.git
+cd pi-web
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -156,9 +164,7 @@ systemd hardening directive like `ProtectHome=yes` on the unit making
 ```bash
 systemctl cat piweb
 ```
-If you see `ProtectHome=`, either remove it or set gunicorn's `$HOME`
-to a writable path the unit is allowed to touch (e.g.
-`Environment=HOME=/opt/api/piweb`).
+Keep the service filesystem restrictions. With Gunicorn 25.1 or later, add `--no-control-socket` to disable its optional home-directory control socket. Keep runtime database, VM disks, seeds and logs in directories writable by the service account.
 
 ## What Phase 3 could cover
 
@@ -168,3 +174,7 @@ to a writable path the unit is allowed to touch (e.g.
 - Snapshot/restore for a machine's disk state
 - Optional Cloudflare Access as a second auth layer in front of the
   tunnel (dashboard checkbox, no code needed — can walk you through it)
+
+## Reuse
+
+TODO: Confirm whether this project is intended for reuse and choose a project license. Existing dependency/font/vendor notices keep their own terms; they do not license this entire repository.
